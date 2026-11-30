@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Statistics Crash Notes</title>
+<style>
+:root{
+  --bg:#fbfaf7; --surface:#ffffff; --text:#1d1d1b; --muted:#6b6a65; --line:#e3e1da;
+  --accent:#1f7a5a; --accent-soft:#e3f2ec; --warn:#b4532a; --warn-soft:#fbeee6;
+  --c1:#2f6fd1; --c2:#d1772f; --c3:#2f9e6b; --c4:#8a4fd1; --fill:#2f6fd133;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#161614; --surface:#1f1f1c; --text:#ecebe6; --muted:#a3a29b; --line:#34332f;
+    --accent:#5cc49a; --accent-soft:#1d3a2f; --warn:#e98a5f; --warn-soft:#3b2519;
+    --c1:#6aa1f0; --c2:#f0a060; --c3:#5cc49a; --c4:#b48af0; --fill:#6aa1f033;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#161614; --surface:#1f1f1c; --text:#ecebe6; --muted:#a3a29b; --line:#34332f;
+  --accent:#5cc49a; --accent-soft:#1d3a2f; --warn:#e98a5f; --warn-soft:#3b2519;
+  --c1:#6aa1f0; --c2:#f0a060; --c3:#5cc49a; --c4:#b48af0; --fill:#6aa1f033;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:860px;margin:0 auto;padding:32px 16px 80px}
+h1{font-size:30px;margin:0 0 4px}
+h2{font-size:22px;margin:44px 0 10px;padding-top:12px;border-top:1px solid var(--line)}
+h3{font-size:17px;margin:22px 0 6px}
+p{margin:8px 0}
+ul{margin:6px 0;padding-left:22px}
+li{margin:3px 0}
+.sub{color:var(--muted);margin:0 0 18px}
+.toc{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:12px 18px;columns:2;column-gap:28px;font-size:15px}
+.toc a{color:var(--text);text-decoration:none}
+.toc a:hover{color:var(--accent)}
+.f{font-family:ui-monospace,Consolas,monospace;background:var(--surface);border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:6px;padding:10px 14px;margin:10px 0;white-space:pre-wrap;font-size:14.5px;overflow-x:auto}
+.ml{background:var(--accent-soft);border-radius:8px;padding:8px 14px;margin:12px 0;font-size:15px}
+.ml b{color:var(--accent)}
+.fix{background:var(--warn-soft);border-radius:8px;padding:8px 14px;margin:12px 0;font-size:15px}
+.fix b{color:var(--warn)}
+.iv{color:var(--muted);font-style:italic;font-size:15px;margin-top:10px}
+table{border-collapse:collapse;width:100%;margin:10px 0;font-size:14.5px;background:var(--surface)}
+th,td{border:1px solid var(--line);padding:6px 9px;text-align:left;vertical-align:top}
+th{background:var(--accent-soft)}
+.tw{overflow-x:auto}
+figure{margin:14px 0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:10px}
+figcaption{font-size:13.5px;color:var(--muted);margin-top:4px}
+svg{display:block;width:100%;height:auto}
+svg text{fill:var(--muted);font:12px system-ui,sans-serif}
+.time{float:right;font-size:13px;color:var(--muted);font-weight:400}
+@media (max-width:600px){.toc{columns:1}h1{font-size:25px}}
+</style>
+</head>
+<body>
+<main>
+<h1>Statistics Crash Notes</h1>
+<p class="sub">Condensed from the Sheryians "Complete Statistics Course" slides (about 270 slides, 5 hours of video). About 1.5 hours to read. Green boxes show where each idea is used in ML. Orange boxes fix mistakes in the original slides.</p>
+
+<div class="toc">
+<a href="#s1">1. Data types and tables</a><br>
+<a href="#s2">2. Charts: which one when</a><br>
+<a href="#s3">3. Central tendency</a><br>
+<a href="#s4">4. Spread: range, IQR, variance, std</a><br>
+<a href="#s5">5. Outliers, 5-number summary, box plot</a><br>
+<a href="#s6">6. Distributions and skew</a><br>
+<a href="#s7">7. Normal distribution and z-score</a><br>
+<a href="#s8">8. Covariance and correlation</a><br>
+<a href="#s9">9. Probability basics</a><br>
+<a href="#s10">10. Conditional probability and Bayes</a><br>
+<a href="#s11">11. Hypothesis testing</a><br>
+<a href="#s12">12. Z-test, t-test, two-sample</a><br>
+<a href="#s13">13. Chi-square test</a><br>
+<a href="#s14">14. Cheat sheet: which test?</a>
+</div>
+
+<!-- 1 -->
+<h2 id="s1">1. Data types and tables <span class="time">5 min</span></h2>
+<ul>
+<li><b>Individual</b> = one row (a person or an item). <b>Variable</b> = one column (age, salary, gender).</li>
+<li><b>Quantitative (numerical)</b>: numbers you can do maths on. <i>Continuous</i>: any value, like height or salary. <i>Discrete</i>: counts, like number of kids.</li>
+<li><b>Qualitative (categorical)</b>: labels. <i>Nominal</i>: no order, like gender or city. <i>Ordinal</i>: has an order, like low, medium, high.</li>
+<li><b>One-way table</b>: one variable per individual, so one question answers each cell ("what is the age of Akarsh?").</li>
+<li><b>Two-way table</b>: a cell needs two answers to locate it (month <i>and</i> year → revenue; flower <i>and</i> colour → count).</li>
+<li><b>Relative frequency table</b>: counts converted to proportions. Divide by the <i>column total</i> (or by the row total); that column or row then sums to 1.</li>
+<li><b>Joint distribution</b>: each cell divided by the <i>grand total</i>, so the whole table sums to 100%. Margins (row and column totals) are the <b>marginal distributions</b>.</li>
+</ul>
+<div class="ml"><b>ML link:</b> nominal → one-hot encoding, ordinal → label encoding. A two-way table of two categorical columns is exactly what the chi-square test uses (section 13).</div>
+
+<!-- 2 -->
+<h2 id="s2">2. Charts: which one when <span class="time">8 min</span></h2>
+<div class="tw"><table>
+<tr><th>Chart</th><th>Use for</th><th>Key point</th></tr>
+<tr><td>Bar graph</td><td>Counts of <b>categories</b></td><td>Built from a frequency table. Bars have gaps, and their order doesn't matter.</td></tr>
+<tr><td>Pie chart</td><td>Share of a whole (%)</td><td>Each slice = count / total. Only good with a few categories.</td></tr>
+<tr><td>Line graph</td><td><b>Trend over time</b> (continuous order)</td><td>Monthly expenses → line, not bar. The line shows the flow.</td></tr>
+<tr><td>Ogive</td><td>Cumulative frequency</td><td>A line of running totals: "how many are ≤ x".</td></tr>
+<tr><td>Dot plot</td><td>Small datasets</td><td>Stacked dots per value or bin. The step before a histogram.</td></tr>
+<tr><td>Histogram</td><td><b>Distribution of a numeric variable</b></td><td>Values grouped into bins (ranges). Bars touch. The shape shows skew.</td></tr>
+<tr><td>Box plot</td><td>Spread and outliers</td><td>Drawn from the 5-number summary (section 5).</td></tr>
+<tr><td>Scatter plot</td><td>Relation between 2 numeric variables</td><td>Shows correlation (section 8).</td></tr>
+</table></div>
+
+<h3>Making a histogram</h3>
+<p>The slides' example: hours at the gym for 30 people. Range = 24 − 3 = 21. Choose about 6 bins → width 21/6 = 3.5, rounded up to 4.</p>
+<figure><svg id="fig-hist" viewBox="0 0 640 250"></svg>
+<figcaption>Histogram of gym hours: bins of width 4. Most people work out 5–12 hours, and there's a tail to the right.</figcaption></figure>
+<div class="fix"><b>Fix:</b> the slides used bins 1-5, 5-9, 9-13, which overlap (where does 5 go?). Bins must not overlap: use 1–4, 5–8, 9–12, … or [1,5), [5,9), ….</div>
+<p class="iv">Interview: What's the difference between a bar chart and a histogram?</p>
+
+<!-- 3 -->
+<h2 id="s3">3. Central tendency <span class="time">5 min</span></h2>
+<div class="f">Mean   x̄ = (Σ xᵢ) / n              2,2,7,9,10 → 30/5 = 6
+Median = middle value after sorting     4,7,9,10 → (7+9)/2 = 8   (even n: average the two middle values)
+Mode   = most frequent value            1,2,1,2,2,7,8,9 → 2  (two equal top values = bimodal; all distinct = no mode)</div>
+<ul>
+<li>Mean = the balancing point. It uses every value, so <b>one outlier moves it a lot</b>.</li>
+<li>Median uses only position, so it is <b>robust to outliers</b>. 1,2,4,7,9,10,101 → mean 19.14, median 7.</li>
+<li>Mode is the only one that works for categorical data.</li>
+</ul>
+<div class="ml"><b>ML link:</b> filling missing values: mean (symmetric numeric data), median (skewed or with outliers), mode (categorical).</div>
+<p class="iv">Interview: When would you use the median instead of the mean?</p>
+
+<!-- 4 -->
+<h2 id="s4">4. Spread: range, IQR, variance, std <span class="time">12 min</span></h2>
+<h3>Range and IQR</h3>
+<div class="f">Range = max − min                     golf scores 62..72 → 10
+Q1 = 25th percentile, Q2 = median (50th), Q3 = 75th percentile
+IQR = Q3 − Q1   → spread of the middle 50% of the data, which ignores extremes</div>
+<p>Example: 12,12,13,14,<b>15</b>,17,20,20,28,29,31,35,46,<b>46</b>,48,51,59,60 → Q1 = 15, Q3 = 46, IQR = 31. A small IQR means the data is packed near the median.</p>
+
+<h3>Population vs sample</h3>
+<p>The population is everyone (all 8 billion people). A sample is the subset you actually measure (500 people in a vaccine trial). The formulas differ slightly:</p>
+<div class="f">Population variance  σ² = Σ(xᵢ − μ)² / N
+Sample variance      s² = Σ(xᵢ − x̄)² / (n − 1)     ← n−1 = "Bessel's correction"
+Standard deviation   = √variance   (σ or s)</div>
+<p><b>Why n−1?</b> A sample's own mean sits closer to its points than the true population mean does, so dividing by n underestimates the spread. Dividing by n−1 corrects this.</p>
+
+<h3>Worked example</h3>
+<div class="f">Data: 85, 90, 95, 100, 105        mean = 95
+Squared gaps: 100 + 25 + 0 + 25 + 100 = 250
+Population variance = 250/5 = 50    std = √50 = 7.07
+Sample variance     = 250/4 = 62.5  std = 7.91</div>
+<ul>
+<li><b>Variance</b> is in squared units (kg²), so it's hard to read. <b>Std</b> is back in the original units: "a typical point is about 7 away from the mean".</li>
+<li>Std, like the mean, is pulled by outliers. For skewed data, report <b>median + IQR</b> instead.</li>
+</ul>
+<div class="ml"><b>ML link:</b> standardization divides by std. Pandas <code>df.std()</code> uses n−1 by default, while NumPy <code>np.std()</code> uses n.</div>
+<p class="iv">Interview: Why do we divide by n−1 for sample variance?</p>
+
+<!-- 5 -->
+<h2 id="s5">5. Outliers, 5-number summary, box plot <span class="time">8 min</span></h2>
+<div class="f">IQR fences:
+Lower fence = Q1 − 1.5 × IQR
+Upper fence = Q3 + 1.5 × IQR       anything outside = outlier
+
+Data: 1,1,2,2,3,4,5,5,6,6,7,8,9,9,10,10,11,13,13,13,14,15,101
+Q1 = 4, Q3 = 11, IQR = 7 → fences: 4 − 10.5 = −6.5  and  11 + 10.5 = 21.5  → 101 is an outlier
+(Quartile methods differ slightly: NumPy would give Q1 = 4.5, Q3 = 12 here. The idea is the same.)</div>
+<p><b>5-number summary</b> = Min, Q1, Median, Q3, Max (taken after removing outliers). Example: 2,4,7,10,15,20,25 (+205 as an outlier) → 2, 4, 10, 20, 25.</p>
+<figure><svg id="fig-box" viewBox="0 0 640 170"></svg>
+<figcaption>Box plot: the box spans Q1 to Q3 with the median line inside, the whiskers reach the furthest points inside the fences, and the dot is the outlier.</figcaption></figure>
+<p><b>Why outliers matter:</b> they distort the mean and std, pull regression lines, and wreck statistical tests. You can remove them (if they're errors), <b>cap</b> them at the fence value, or transform the data (log).</p>
+<div class="ml"><b>ML link:</b> this is the IQR outlier method from your data-cleaning notes. Capping means replacing 101 with 21.5.</div>
+<p class="iv">Interview: How do you detect outliers, and what do you do with them?</p>
+
+<!-- 6 -->
+<h2 id="s6">6. Distributions and skew <span class="time">8 min</span></h2>
+<p>From histogram to density curve: join the bar tops (frequency polygon) → use more and narrower bins → in the limit you get a smooth <b>density curve</b>. The <b>area under the curve = 1 (100%)</b>, and the area between a and b = the fraction of data between a and b.</p>
+<figure><svg id="fig-skew" viewBox="0 0 660 200"></svg>
+<figcaption>Left: left-skewed (mean &lt; median &lt; mode). Middle: symmetric (all three are equal). Right: right-skewed (mode &lt; median &lt; mean). The mean is always dragged toward the tail.</figcaption></figure>
+<ul>
+<li>Skew is caused by a long tail, usually from extreme values (1,2,2,3,…,8, 98, 99 → right skew).</li>
+<li><b>Skewed data:</b> describe it with median + IQR. <b>Symmetric data:</b> use mean + std.</li>
+</ul>
+<div class="ml"><b>ML link:</b> right-skewed features (income, prices) → apply a log transform before linear models.</div>
+<p class="iv">Interview: In a right-skewed distribution, which is larger, the mean or the median, and why?</p>
+
+<!-- 7 -->
+<h2 id="s7">7. Normal distribution and z-score <span class="time">10 min</span></h2>
+<p>The normal distribution is a symmetric bell curve with mean = median = mode, and 50% of the data on each side. It's fully described by μ and σ.</p>
+<figure><svg id="fig-normal" viewBox="0 0 640 240"></svg>
+<figcaption>Empirical rule: about 68% of the data lies within ±1σ, 95% within ±2σ, and 99.7% within ±3σ.</figcaption></figure>
+<div class="f">z = (x − μ) / σ        → how many standard deviations x is from the mean (negative = left of the mean)
+
+Example: μ = 8, σ = 1, x = 9.5 → z = 1.5
+Z-table(1.5) = 0.9332 → 93.32% of the data lies below 9.5</div>
+<ul>
+<li>A z-score lets you compare values on different scales (marks out of 50 vs marks out of 100).</li>
+<li>A <b>Z-table</b> gives the area to the left of z. Python: <code>scipy.stats.norm.cdf(1.5)</code>.</li>
+<li><b>Central Limit Theorem</b> (not in the slides, but z-tests rely on it): the <i>mean of samples</i> is roughly normal when n ≳ 30, whatever the shape of the original data. Its std is σ/√n (the "standard error").</li>
+</ul>
+<div class="ml"><b>ML link:</b> StandardScaler is just the z-score applied to every value. The z-score method flags outliers with |z| &gt; 3.</div>
+<p class="iv">Interview: What does a z-score of −2 mean, and roughly what percentage of data is beyond ±2σ?</p>
+
+<!-- 8 -->
+<h2 id="s8">8. Covariance and correlation <span class="time">8 min</span></h2>
+<div class="f">Cov(X,Y) = Σ (xᵢ − x̄)(yᵢ − ȳ) / (n − 1)     → sign gives the DIRECTION only (its size depends on the units)
+r = Cov(X,Y) / (σx · σy)                     → DIRECTION + STRENGTH, always between −1 and +1</div>
+<p>Example: Age 22–26 vs Salary 26k, 34k, 40k, 45k, 50k → Cov = 14.75, σ_age = 1.58, σ_sal = 9.38 → <b>r = 0.99</b> (strong positive).</p>
+<figure><svg id="fig-scatter" viewBox="0 0 660 190"></svg>
+<figcaption>r ≈ +1: both rise together. r ≈ −1: one rises as the other falls (time vs rank). r ≈ 0: no linear relation.</figcaption></figure>
+<ul>
+<li>Pearson r measures only <b>linear</b> relations: a U-shape can give r ≈ 0.</li>
+<li><b>Correlation ≠ causation.</b> Ice-cream sales and drownings correlate because both depend on summer.</li>
+</ul>
+<div class="ml"><b>ML link:</b> a correlation matrix (<code>df.corr()</code>) is a filter method for feature selection. Two features with |r| &gt; 0.9 are redundant (multicollinearity), so drop one.</div>
+<p class="iv">Interview: What's the difference between covariance and correlation?</p>
+
+<!-- 9 -->
+<h2 id="s9">9. Probability basics <span class="time">10 min</span></h2>
+<div class="f">P(A) = favourable outcomes / total outcomes        0 ≤ P ≤ 1
+Coin: P(H) = 1/2     Die: P(4) = 1/6     Heart from a deck: 13/52 = 1/4</div>
+<ul>
+<li><b>Theoretical</b> probability comes from counting (1/2). <b>Experimental</b> probability comes from trials (3 tails in 3 flips = 3/3). With many trials, experimental → theoretical (law of large numbers).</li>
+</ul>
+<h3>Addition rule (OR, ∪)</h3>
+<div class="f">P(A ∪ B) = P(A) + P(B) − P(A ∩ B)        subtract the overlap so it isn't counted twice
+Mutually exclusive (can't both happen): P(A ∩ B) = 0 → P(A ∪ B) = P(A) + P(B)
+
+Die: even {2,4,6} OR &lt;3 {1,2} → 3/6 + 2/6 − 1/6 = 4/6 = 2/3
+2 coin flips, at least one head: HH, HT, TH out of 4 → 3/4  (NOT 1/2 + 1/2 = 1: HH would be counted twice)</div>
+<figure><svg id="fig-venn" viewBox="0 0 640 170"></svg>
+<figcaption>A ∪ B = everything in either circle. A ∩ B = the overlap, which gets counted twice if you just add.</figcaption></figure>
+<h3>Multiplication rule (AND, ∩)</h3>
+<div class="f">Independent (one doesn't affect the other):  P(A ∩ B) = P(A) · P(B)       two tails = 1/2 · 1/2 = 1/4
+Dependent (without replacement):             P(A ∩ B) = P(A) · P(B|A)
+  3 white + 2 red balls, draw 2 white: 3/5 · 2/4 = 3/10</div>
+<h3>Permutation and combination (quick, from my side)</h3>
+<div class="f">Order matters    nPr = n! / (n−r)!         ways to pick a 1st and 2nd place from 5: 5·4 = 20
+Order doesn't    nCr = n! / (r!(n−r)!)     ways to pick 2 people from 5: 10</div>
+<p class="iv">Interview: What's the difference between mutually exclusive and independent events?</p>
+
+<!-- 10 -->
+<h2 id="s10">10. Conditional probability and Bayes <span class="time">12 min</span></h2>
+<div class="f">P(A | B) = P(A ∩ B) / P(B)        "probability of A, given that B has happened": shrink the world to B</div>
+<p>Contingency table example (14 people):</p>
+<div class="tw"><table>
+<tr><th></th><th>Loves ship</th><th>No ship</th><th>Total</th></tr>
+<tr><td>Loves plane</td><td>2</td><td>5</td><td>7</td></tr>
+<tr><td>No plane</td><td>4</td><td>3</td><td>7</td></tr>
+<tr><td>Total</td><td>6</td><td>8</td><td>14</td></tr>
+</table></div>
+<p>P(loves ship | loves plane) = (2/14) / (7/14) = <b>2/7</b>. Only the "loves plane" row counts.</p>
+<h3>Bayes' theorem: flip the condition</h3>
+<div class="f">P(A | B) = P(B | A) · P(A) / P(B)
+
+P(A)     = prior: belief before the evidence
+P(B | A) = likelihood: chance of the evidence if A is true
+P(A | B) = posterior: updated belief after the evidence
+P(B)     = total chance of the evidence = P(B|A)P(A) + P(B|not A)P(not A)</div>
+<p><b>Example:</b> there are 2 dice, one fair and one biased (rolls a 6 half the time). You pick one at random and roll a 6. P(biased)?</p>
+<div class="f">P(6) = ½·½ + ½·⅙ = ¼ + 1/12 = 1/3
+P(biased | 6) = (½ · ½) / (1/3) = 3/4</div>
+<div class="ml"><b>ML link:</b> the Naive Bayes classifier (spam filters) is this formula applied to every feature, with the features assumed independent.</div>
+<p class="iv">Interview: Explain Bayes' theorem with an example (a disease test is the classic one).</p>
+
+<!-- 11 -->
+<h2 id="s11">11. Hypothesis testing <span class="time">12 min</span></h2>
+<p><b>Descriptive stats</b> summarise the data you have (mean, std, charts). <b>Inferential stats</b> use a sample to conclude something about the population (tests, confidence intervals, p-values).</p>
+<h3>Steps</h3>
+<ol>
+<li><b>H₀ (null)</b>: nothing special, no effect ("the coin is fair"). Innocent until proven guilty. <b>H₁ (alternative)</b>: the opposite ("the coin is unfair").</li>
+<li>Choose the <b>significance level α</b>, usually 0.05. Confidence = 1 − α = 95%.</li>
+<li>Collect data and compute a <b>test statistic</b> (z, t, χ²).</li>
+<li>Get the <b>p-value</b>: the probability of seeing data this extreme <i>if H₀ were true</i>.</li>
+<li><b>p &lt; α → reject H₀</b> (statistically significant). <b>p ≥ α → fail to reject H₀</b> (never say "accept").</li>
+</ol>
+<h3>One-tailed vs two-tailed</h3>
+<figure><svg id="fig-tails" viewBox="0 0 660 200"></svg>
+<figcaption>Shaded = rejection region (α). Two-tailed tests "different from" (α/2 in each tail). One-tailed tests "greater than" or "less than" (all of α in one tail).</figcaption></figure>
+<p>"The app makes students score <b>more than 70</b>" → one-tailed (right). "Is the mean <b>different</b> from 80?" → two-tailed.</p>
+<h3>Type I and Type II errors</h3>
+<div class="tw"><table>
+<tr><th></th><th>H₀ actually true</th><th>H₀ actually false</th></tr>
+<tr><td>Reject H₀</td><td><b>Type I error</b> (false positive), probability = α</td><td>Correct</td></tr>
+<tr><td>Fail to reject H₀</td><td>Correct</td><td><b>Type II error</b> (false negative), probability = β</td></tr>
+</table></div>
+<div class="fix"><b>Fix:</b> the slides' confusion-matrix arrows point Type I at TN and Type II at FP. That's wrong: <b>Type I = False Positive</b> (crying wolf) and <b>Type II = False Negative</b> (missing a real case).</div>
+<div class="ml"><b>ML link:</b> confusion matrix. Precision suffers from FPs (Type I) and recall suffers from FNs (Type II). In medical screening, FNs (missing a disease) are usually worse, so you push recall up.</div>
+<p class="iv">Interview: What is a p-value? What are Type I and Type II errors?</p>
+
+<!-- 12 -->
+<h2 id="s12">12. Z-test, t-test, two-sample <span class="time">12 min</span></h2>
+<div class="f">Z-test (population σ known, n &gt; 30):   z = (x̄ − μ) / (σ / √n)
+T-test (σ unknown, use sample s):       t = (x̄ − μ) / (s / √n)      df = n − 1</div>
+<p><b>Z example:</b> claim μ = 70, sample n = 36, x̄ = 74, σ = 10 → z = 4 / (10/6) = <b>2.4</b>. Two-tailed p = 0.0164 &lt; 0.05 → reject H₀.</p>
+<p><b>T example:</b> a bakery claims cupcakes weigh ≥ 150 g. Sample n = 10, x̄ = 145, s = 8 → t = −5 / (8/√10) = <b>−1.98</b>, df = 9. One-tailed critical value = −1.833. Since −1.98 &lt; −1.833 → reject H₀ (they're lighter).</p>
+<ul>
+<li>The t-distribution looks like a normal curve with fatter tails (more uncertainty with small n). As n grows, t → z.</li>
+<li><b>Rule:</b> choose based on <i>which std you have</i>, not just on n. Only sample s known → t-test, even if n &gt; 30.</li>
+</ul>
+<h3>Two-sample tests: do two groups differ?</h3>
+<div class="f">z = (x̄₁ − x̄₂) / √(σ₁²/n₁ + σ₂²/n₂)
+t = (x̄₁ − x̄₂) / √(s₁²/n₁ + s₂²/n₂)       df ≈ min(n₁−1, n₂−1)  (the conservative choice)</div>
+<p>Example: boys n = 30, mean 70, s = 8 vs girls n = 28, mean 74, s = 6 → t = −4 / √(2.13 + 1.29) = <b>−2.16</b>.</p>
+<div class="fix"><b>Fix:</b> the slides' two-sample formula shows σ in the denominator. It must be the <b>variance</b> (σ² or s²) divided by n.</div>
+<div class="ml"><b>ML link:</b> A/B testing (is model B really better than model A?) is a two-sample test. For 3+ groups use <b>ANOVA</b>, which gives the F-statistic in ANOVA F-test feature selection.</div>
+<p class="iv">Interview: When do you use a t-test instead of a z-test?</p>
+
+<!-- 13 -->
+<h2 id="s13">13. Chi-square test <span class="time">8 min</span></h2>
+<p>This test checks whether <b>two categorical variables are related</b> (gender vs drink choice). H₀: no association.</p>
+<div class="f">Expected   E = (row total × column total) / grand total
+χ² = Σ (O − E)² / E        O = observed count
+df = (rows − 1)(cols − 1)</div>
+<div class="tw"><table>
+<tr><th>Observed (Expected)</th><th>Coffee</th><th>Tea</th><th>Juice</th><th>Total</th></tr>
+<tr><td>Male</td><td>30 (20.25)</td><td>10 (13.5)</td><td>5 (11.25)</td><td>45</td></tr>
+<tr><td>Female</td><td>15 (24.75)</td><td>20 (16.5)</td><td>20 (13.75)</td><td>55</td></tr>
+<tr><td>Total</td><td>45</td><td>30</td><td>25</td><td>100</td></tr>
+</table></div>
+<p>χ² = 4.69 + 0.91 + 3.47 + 3.84 + 0.74 + 2.84 = <b>16.49</b>, df = 2, critical value (α = 0.05) = 5.991. Since 16.49 &gt; 5.991 → reject H₀: gender and drink choice are related.</p>
+<div class="ml"><b>ML link:</b> <code>SelectKBest(chi2)</code> ranks categorical features by how strongly they relate to a categorical target.</div>
+<p class="iv">Interview: How would you test whether two categorical variables are independent?</p>
+
+<!-- 14 -->
+<h2 id="s14">14. Cheat sheet: which test? <span class="time">3 min</span></h2>
+<div class="tw"><table>
+<tr><th>Question</th><th>Data</th><th>Test</th></tr>
+<tr><td>Is one sample mean different from a claimed value?</td><td>Numeric, σ known</td><td>One-sample z-test</td></tr>
+<tr><td>Same, but σ unknown</td><td>Numeric, s from the sample</td><td>One-sample t-test</td></tr>
+<tr><td>Do 2 groups have different means?</td><td>Numeric vs 2 groups</td><td>Two-sample z or t-test</td></tr>
+<tr><td>Do 3+ groups have different means?</td><td>Numeric vs 3+ groups</td><td>ANOVA (F-test)</td></tr>
+<tr><td>Are two categorical variables related?</td><td>Category vs category</td><td>Chi-square</td></tr>
+<tr><td>Are two numeric variables related?</td><td>Numeric vs numeric</td><td>Pearson correlation</td></tr>
+</table></div>
+<div class="f">Python (scipy.stats):
+ttest_1samp(data, 70)            ttest_ind(group_a, group_b)
+f_oneway(g1, g2, g3)             chi2_contingency(table)
+pearsonr(x, y)                   norm.cdf(z)   # z-table</div>
+</main>
+
+<script>
+(function(){
+  const NS="http://www.w3.org/2000/svg";
+  const css=v=>getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+  function el(svg,tag,attrs,text){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(text!==undefined)e.textContent=text;svg.appendChild(e);return e;}
+  function pathFrom(pts){return pts.map((p,i)=>(i?"L":"M")+p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" ");}
+  const npdf=(x,m=0,s=1)=>Math.exp(-((x-m)**2)/(2*s*s))/(s*Math.sqrt(2*Math.PI));
+
+  function draw(){
+    document.querySelectorAll("svg[id^=fig-]").forEach(s=>s.innerHTML="");
+    const C1=css("--c1"),C2=css("--c2"),C3=css("--c3"),C4=css("--c4"),FILL=css("--fill"),MUT=css("--muted"),LINE=css("--line"),TXT=css("--text"),WARN=css("--warn");
+
+    // Histogram
+    {const s=document.getElementById("fig-hist");
+     const data=[3,4,4,5,5,5,6,6,7,8,9,10,10,10,10,11,11,12,13,14,15,15,18,18,20,20,20,21,24,24];
+     const bins=[[1,4],[5,8],[9,12],[13,16],[17,20],[21,24]];
+     const counts=bins.map(b=>data.filter(d=>d>=b[0]&&d<=b[1]).length);
+     const x0=60,w=88,base=210,sc=22;
+     el(s,"line",{x1:x0,y1:base,x2:x0+w*6+10,y2:base,stroke:MUT});
+     el(s,"line",{x1:x0,y1:base,x2:x0,y2:20,stroke:MUT});
+     for(let k=0;k<=8;k+=2){el(s,"text",{x:x0-10,y:base-k*sc+4,"text-anchor":"end"},k);el(s,"line",{x1:x0,y1:base-k*sc,x2:x0+w*6,y2:base-k*sc,stroke:LINE});}
+     counts.forEach((c,i)=>{el(s,"rect",{x:x0+i*w,y:base-c*sc,width:w,height:c*sc,fill:C1,"fill-opacity":0.75,stroke:css("--surface")});
+       el(s,"text",{x:x0+i*w+w/2,y:base-c*sc-6,"text-anchor":"middle",fill:TXT},c);
+       el(s,"text",{x:x0+i*w+w/2,y:base+18,"text-anchor":"middle"},bins[i][0]+"–"+bins[i][1]);});
+     el(s,"text",{x:x0+w*3,y:246,"text-anchor":"middle"},"hours at gym");
+     el(s,"text",{x:16,y:120,transform:"rotate(-90 16 120)","text-anchor":"middle"},"people");}
+
+    // Box plot
+    {const s=document.getElementById("fig-box");
+     const X=v=>40+v*20; const y=70;
+     el(s,"line",{x1:X(0),y1:130,x2:X(24),y2:130,stroke:MUT});
+     for(let v=0;v<=24;v+=4){el(s,"line",{x1:X(v),y1:130,x2:X(v),y2:135,stroke:MUT});el(s,"text",{x:X(v),y:150,"text-anchor":"middle"},v);}
+     el(s,"line",{x1:X(1),y1:y,x2:X(4),y2:y,stroke:TXT});
+     el(s,"line",{x1:X(11),y1:y,x2:X(15),y2:y,stroke:TXT});
+     el(s,"line",{x1:X(1),y1:y-14,x2:X(1),y2:y+14,stroke:TXT});
+     el(s,"line",{x1:X(15),y1:y-14,x2:X(15),y2:y+14,stroke:TXT});
+     el(s,"rect",{x:X(4),y:y-26,width:X(11)-X(4),height:52,fill:FILL,stroke:C1,"stroke-width":1.5});
+     el(s,"line",{x1:X(8),y1:y-26,x2:X(8),y2:y+26,stroke:C1,"stroke-width":2.5});
+     el(s,"line",{x1:X(21.5),y1:20,x2:X(21.5),y2:125,stroke:WARN,"stroke-dasharray":"4 4"});
+     el(s,"text",{x:X(21.5),y:16,"text-anchor":"middle",fill:WARN},"upper fence 21.5");
+     el(s,"text",{x:X(1),y:y-32,"text-anchor":"middle"},"min 1");
+     el(s,"text",{x:X(4),y:y+44,"text-anchor":"middle"},"Q1 4");
+     el(s,"text",{x:X(8),y:y-32,"text-anchor":"middle"},"median 8");
+     el(s,"text",{x:X(11),y:y+44,"text-anchor":"middle"},"Q3 11");
+     el(s,"text",{x:X(15),y:y-32,"text-anchor":"middle"},"max 15");
+     el(s,"circle",{cx:X(24)+40,cy:y,r:6,fill:WARN});
+     el(s,"text",{x:X(24)+40,y:y-14,"text-anchor":"middle",fill:WARN},"101");
+     el(s,"text",{x:X(24)+40,y:y+24,"text-anchor":"middle",fill:WARN},"outlier");}
+
+    // Skew
+    {const s=document.getElementById("fig-skew");
+     const panels=[{name:"Left-skewed",f:x=>{const t=10-x;return t>0?t*t*Math.exp(-t):0;},mode:8,med:7.33,mean:7},
+                   {name:"Symmetric",f:x=>npdf(x,5,1.4),mode:5,med:5,mean:5},
+                   {name:"Right-skewed",f:x=>x>0?x*x*Math.exp(-x):0,mode:2,med:2.67,mean:3}];
+     panels.forEach((p,i)=>{const ox=15+i*218,W=200,base=150;
+       let ys=[];for(let x=0;x<=10;x+=0.05)ys.push(p.f(x));const mx=Math.max(...ys);
+       const pts=[];for(let x=0;x<=10;x+=0.05)pts.push([ox+x/10*W,base-p.f(x)/mx*110]);
+       el(s,"path",{d:pathFrom(pts)+` L${ox+W} ${base} L${ox} ${base} Z`,fill:FILL,stroke:C1,"stroke-width":2});
+       el(s,"line",{x1:ox,y1:base,x2:ox+W,y2:base,stroke:MUT});
+       const marks=[["mode",p.mode,C3],["median",p.med,C2],["mean",p.mean,C4]];
+       if(i===1){el(s,"line",{x1:ox+5/10*W,y1:base,x2:ox+5/10*W,y2:base-112,stroke:C4,"stroke-width":2});el(s,"text",{x:ox+W/2,y:base+16,"text-anchor":"middle"},"mean = median = mode");}
+       else marks.forEach((m,j)=>{const xx=ox+m[1]/10*W;el(s,"line",{x1:xx,y1:base,x2:xx,y2:base-p.f(m[1])/mx*110,stroke:m[2],"stroke-width":2});
+         el(s,"text",{x:xx,y:base+14+j*13,"text-anchor":"middle",fill:m[2]},m[0]);});
+       el(s,"text",{x:ox+W/2,y:22,"text-anchor":"middle",fill:TXT,"font-weight":600},p.name);});}
+
+    // Normal 68-95-99.7
+    {const s=document.getElementById("fig-normal");
+     const X=z=>320+z*80,Y=v=>190-v/npdf(0)*150;
+     const band=(a,b,op)=>{const pts=[[X(a),190]];for(let z=a;z<=b+1e-9;z+=0.02)pts.push([X(z),Y(npdf(z))]);pts.push([X(b),190]);el(s,"path",{d:pathFrom(pts)+"Z",fill:C1,"fill-opacity":op});};
+     band(-3,3,0.12);band(-2,2,0.18);band(-1,1,0.28);
+     const pts=[];for(let z=-3.8;z<=3.8;z+=0.02)pts.push([X(z),Y(npdf(z))]);
+     el(s,"path",{d:pathFrom(pts),fill:"none",stroke:C1,"stroke-width":2.2});
+     el(s,"line",{x1:X(-3.9),y1:190,x2:X(3.9),y2:190,stroke:MUT});
+     ["−3σ","−2σ","−1σ","μ","+1σ","+2σ","+3σ"].forEach((t,i)=>{const z=i-3;el(s,"line",{x1:X(z),y1:190,x2:X(z),y2:195,stroke:MUT});el(s,"text",{x:X(z),y:210,"text-anchor":"middle"},t);});
+     el(s,"text",{x:X(0),y:130,"text-anchor":"middle",fill:TXT,"font-weight":600},"68%");
+     el(s,"text",{x:X(-1.5),y:178,"text-anchor":"middle",fill:TXT},"95%");
+     el(s,"text",{x:X(1.5),y:178,"text-anchor":"middle",fill:TXT},"95%");
+     el(s,"text",{x:X(-2.6),y:182,"text-anchor":"middle"},"99.7%");
+     el(s,"text",{x:X(2.6),y:182,"text-anchor":"middle"},"99.7%");
+     el(s,"text",{x:X(0),y:232,"text-anchor":"middle"},"each band adds the shaded area under the curve");}
+
+    // Scatter
+    {const s=document.getElementById("fig-scatter");
+     let seed=7;const rnd=()=>{seed=(seed*9301+49297)%233280;return seed/233280-0.5;};
+     const sets=[["r ≈ +0.99",x=>x+rnd()*0.12],["r ≈ −0.9",x=>1-x+rnd()*0.3],["r ≈ 0",x=>0.5+rnd()*0.9]];
+     sets.forEach((st,i)=>{const ox=20+i*218,W=190,H=130,top=30;
+       el(s,"rect",{x:ox,y:top,width:W,height:H,fill:"none",stroke:LINE});
+       for(let k=0;k<22;k++){const x=0.05+k*0.042;let y=st[1](x);y=Math.max(0.03,Math.min(0.97,y));
+         el(s,"circle",{cx:ox+x*W,cy:top+H-y*H,r:3.6,fill:[C1,C2,C4][i],"fill-opacity":0.8});}
+       el(s,"text",{x:ox+W/2,y:20,"text-anchor":"middle",fill:TXT,"font-weight":600},st[0]);});}
+
+    // Venn
+    {const s=document.getElementById("fig-venn");
+     el(s,"circle",{cx:270,cy:85,r:70,fill:C1,"fill-opacity":0.25,stroke:C1,"stroke-width":2});
+     el(s,"circle",{cx:370,cy:85,r:70,fill:C2,"fill-opacity":0.25,stroke:C2,"stroke-width":2});
+     el(s,"text",{x:235,y:80,"text-anchor":"middle",fill:TXT,"font-weight":600},"A only");
+     el(s,"text",{x:405,y:80,"text-anchor":"middle",fill:TXT,"font-weight":600},"B only");
+     el(s,"text",{x:320,y:80,"text-anchor":"middle",fill:TXT,"font-weight":600},"A ∩ B");
+     el(s,"text",{x:235,y:98,"text-anchor":"middle"},"{4, 6}");
+     el(s,"text",{x:405,y:98,"text-anchor":"middle"},"{1}");
+     el(s,"text",{x:320,y:98,"text-anchor":"middle"},"{2}");
+     el(s,"text",{x:150,y:40,"text-anchor":"middle",fill:C1},"A: even");
+     el(s,"text",{x:490,y:40,"text-anchor":"middle",fill:C2},"B: less than 3");}
+
+    // Tails
+    {const s=document.getElementById("fig-tails");
+     [["Two-tailed  (H₁: μ ≠ μ₀)",[[-3.5,-1.96],[1.96,3.5]],["−1.96","+1.96"]],["One-tailed right  (H₁: μ > μ₀)",[[1.645,3.5]],["+1.645"]]].forEach((p,i)=>{
+       const ox=20+i*330,X=z=>ox+150+z*40,Y=v=>160-v/npdf(0)*120;
+       p[1].forEach(r=>{const pts=[[X(r[0]),160]];for(let z=r[0];z<=r[1]+1e-9;z+=0.02)pts.push([X(z),Y(npdf(z))]);pts.push([X(r[1]),160]);el(s,"path",{d:pathFrom(pts)+"Z",fill:WARN,"fill-opacity":0.55});});
+       const pts=[];for(let z=-3.5;z<=3.5;z+=0.02)pts.push([X(z),Y(npdf(z))]);
+       el(s,"path",{d:pathFrom(pts),fill:"none",stroke:C1,"stroke-width":2});
+       el(s,"line",{x1:X(-3.6),y1:160,x2:X(3.6),y2:160,stroke:MUT});
+       const cuts=i===0?[-1.96,1.96]:[1.645];
+       cuts.forEach((c,j)=>el(s,"text",{x:X(c),y:178,"text-anchor":"middle",fill:WARN},p[2][j]));
+       el(s,"text",{x:X(0),y:178,"text-anchor":"middle"},"0");
+       el(s,"text",{x:X(0),y:22,"text-anchor":"middle",fill:TXT,"font-weight":600},p[0]);
+       el(s,"text",{x:X(0),y:195,"text-anchor":"middle"},i===0?"α/2 = 2.5% in each tail":"α = 5% in one tail");});}
+  }
+  draw();
+  try{window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change",draw);}catch(e){}
+})();
+</script>
+</body>
+</html>

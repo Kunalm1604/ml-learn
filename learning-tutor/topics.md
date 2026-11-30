@@ -1,0 +1,34 @@
+# Topics
+- Types of machine learning | learnt: 2026-11-28 | last quizzed: 2026-11-28 | status: ok
+- Python libraries for ML | learnt: 2026-11-28 | last quizzed: never | status: new
+- Exploratory data analysis (EDA) | learnt: 2026-11-28 | last quizzed: 2026-11-28 | status: ok
+- Handling missing values | learnt: 2026-11-28 | last quizzed: 2026-11-29 | status: ok
+- Data cleaning | learnt: 2026-11-28 | last quizzed: never | status: new
+- inplace vs reassignment in pandas | learnt: 2026-11-28 | last quizzed: 2026-11-29 | status: ok
+- Notebook execution order (Colab) | learnt: 2026-11-28 | last quizzed: 2026-11-28 | status: ok
+- Outlier detection and capping | learnt: 2026-11-28 | last quizzed: 2026-11-28 | status: ok
+- Box plot reading (fences, whiskers, min/max) | learnt: 2026-11-28 | last quizzed: 2026-11-28 | status: ok
+- Label vs One-Hot encoding | learnt: 2026-11-28 | last quizzed: 2026-11-28 | status: ok
+- Skewed data and feature transformation | learnt: 2026-11-28 | last quizzed: 2026-11-28 | status: ok
+- Feature scaling (normalization vs standardization) | learnt: 2026-11-28 | last quizzed: 2026-11-29 | status: ok
+- Feature engineering | learnt: 2026-11-28 | last quizzed: 2026-11-28 | status: ok
+- Feature selection | learnt: 2026-11-28 | last quizzed: 2026-11-28 | status: ok
+- Pearson correlation with p-value | learnt: 2026-11-28 | last quizzed: 2026-11-28 | status: ok
+- Chi-square test for feature selection | learnt: 2026-11-28 | last quizzed: never | status: new
+- Showing multiple outputs in a notebook cell | learnt: 2026-11-28 | last quizzed: never | status: new
+- Hidden missing values (zeros) and mean imputation | learnt: 2026-11-28 | last quizzed: 2026-11-28 | status: ok
+- Multiple plots with subplots | learnt: 2026-11-28 | last quizzed: 2026-11-28 | status: ok
+- EDA plots for a classification target | learnt: 2026-11-28 | last quizzed: 2026-11-28 | status: ok
+- One-hot encoding a whole DataFrame | learnt: 2026-11-28 | last quizzed: never | status: new
+- Linear regression | learnt: 2026-11-28 | last quizzed: 2026-11-29 | status: ok
+- Cost function (MSE) | learnt: 2026-11-28 | last quizzed: 2026-11-29 | status: shaky
+- Gradient descent and learning rate | learnt: 2026-11-28 | last quizzed: 2026-11-29 | status: ok
+- R squared | learnt: 2026-11-28 | last quizzed: 2026-11-29 | status: new
+- Adjusted R squared | learnt: 2026-11-28 | last quizzed: 2026-11-29 | status: shaky
+- Train, validation and test sets | learnt: 2026-11-28 | last quizzed: 2026-11-29 | status: ok
+- Cross-validation | learnt: 2026-11-28 | last quizzed: 2026-11-29 | status: shaky
+- Overfitting vs underfitting (bias and variance) | learnt: 2026-11-28 | last quizzed: 2026-11-29 | status: ok
+- Ridge and Lasso regression | learnt: 2026-11-28 | last quizzed: 2026-11-29 | status: ok
+- Multicollinearity | learnt: 2026-11-28 | last quizzed: 2026-11-29 | status: shaky
+- Pearson vs Spearman correlation | learnt: 2026-11-28 | last quizzed: 2026-11-29 | status: shaky
+- Choosing EDA plots by feature type | learnt: 2026-11-28 | last quizzed: 2026-11-29 | status: ok
